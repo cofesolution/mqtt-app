@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>ESP32 Multi Relay Control</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: #fff;
+      padding: 20px;
+      margin: 15px auto;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    button {
+      padding: 12px 20px;
+      font-size: 16px;
+      margin: 5px;
+      width: 100px;
+      cursor: pointer;
+    }
+
+    .on {
+      background: #28a745;
+      color: white;
+      border: none;
+    }
+
+    .off {
+      background: #dc3545;
+      color: white;
+      border: none;
+    }
+
+    #status {
+      margin-top: 20px;
+      font-weight: bold;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h2>ESP32 MQTT Relay Control</h2>
+
+  <div class="card">
+    <h3>Switch 1</h3>
+    <button class="on"  onclick="sendCmd(1,100)">ON</button>
+    <button class="off" onclick="sendCmd(1,0)">OFF</button>
+  </div>
+
+  <div class="card">
+    <h3>Switch 2</h3>
+    <button class="on"  onclick="sendCmd(2,100)">ON</button>
+    <button class="off" onclick="sendCmd(2,0)">OFF</button>
+  </div>
+
+  <div class="card">
+    <h3>Switch 3</h3>
+    <button class="on"  onclick="sendCmd(3,100)">ON</button>
+    <button class="off" onclick="sendCmd(3,0)">OFF</button>
+  </div>
+
+  <div class="card">
+    <h3>Switch 4</h3>
+    <button class="on"  onclick="sendCmd(4,100)">ON</button>
+    <button class="off" onclick="sendCmd(4,0)">OFF</button>
+  </div>
+
+  <div id="status">Connecting to MQTT...</div>
+
+  <script>
+    const DEVICE_ID = "A120000";
+    const CMD_TOPIC = `home/${DEVICE_ID}/command`;
+    const STATUS_TOPIC = `home/${DEVICE_ID}/status`;
+
+    const client = mqtt.connect("ws://103.211.202.131:9001", {
+      username: "root",
+      password: "AcceptIt@123",
+      clean: true,
+      connectTimeout: 4000
+    });
+
+    client.on("connect", () => {
+      document.getElementById("status").innerText = "MQTT Connected";
+      client.subscribe(STATUS_TOPIC);
+    });
+
+    client.on("message", (topic, message) => {
+      console.log("STATUS:", message.toString());
+    });
+
+    function sendCmd(sw, cmd) {
+      const payload = {
+        switch_no: sw,
+        cmd: cmd
+      };
+      client.publish(CMD_TOPIC, JSON.stringify(payload));
+    }
+  </script>
+
+</body>
+</html>
